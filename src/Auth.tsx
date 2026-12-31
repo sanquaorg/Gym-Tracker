@@ -17,7 +17,7 @@ export function Auth() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     setBusy(true); setError(''); setNote('')
-    const redirect = location.origin
+    const redirect = location.origin + import.meta.env.BASE_URL
     if (mode === 'login') {
       const { error } = await db.auth.signInWithPassword({ email, password })
       if (error) setError(error.message)
@@ -35,7 +35,7 @@ export function Auth() {
 
   return (
     <main className="auth">
-      <img src="/icon.svg" alt="" width="56" height="56" />
+      <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="56" height="56" />
       <h1>{TITLES[mode]}</h1>
       <p className="muted">Gym Tracker keeps your training log private to your account.</p>
       <form onSubmit={submit}>

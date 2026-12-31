@@ -21,18 +21,19 @@ npm run dev
 
 `npm test` runs the unit tests and `npm run build` makes the production build in `dist/`.
 
-## 3. Host it on Vercel
+## 3. Host it on GitHub Pages
 
-1. Push this repo to GitHub.
-2. At https://vercel.com, choose **Add New > Project** and import the repo. Vercel detects Vite.
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` as environment variables, then deploy.
-4. In Supabase, open **Authentication > URL Configuration** and set **Site URL** to your Vercel address. Sign-up and password reset emails link there.
+1. In the repo, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+2. Push to `main`. `.github/workflows/deploy.yml` tests, builds and publishes the site.
+3. In Supabase, open **Authentication > URL Configuration** and set **Site URL** to the site address (`https://sanquaorg.github.io/Gym-Tracker/`). Add it under **Redirect URLs** too. Sign-up and password reset emails link there.
+
+The Supabase URL and publishable key are in the workflow file. They are designed to be public; row-level security protects the data. If you rename the repo, change `base` in `vite.config.ts` and `id` in `public/manifest.webmanifest`.
 
 Supabase's built-in email sender is heavily rate-limited. Before inviting other people, set up custom SMTP in Supabase.
 
 ## 4. Install it on your phone
 
-Open the Vercel address in Chrome on Android, then choose **⋮ > Add to Home screen > Install**.
+Open the site address in Chrome on Android, then choose **⋮ > Add to Home screen > Install**.
 
 ## Good to know
 
