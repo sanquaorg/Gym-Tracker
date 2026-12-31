@@ -25,6 +25,18 @@ export const fmtDate = (s: string, o: Intl.DateTimeFormatOptions = { day: 'numer
 export const PLAN = ['Lower A', 'Run', 'Upper B', 'Lower B', 'Rest', 'Run', 'Upper A'] as const
 export const plannedFor = (s: string) => PLAN[fromISO(s).getDay()]
 
+/** The reps of each warm-up set, from "10, 5". */
+export const warmupReps = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
+type Planned = { warmup: string; sets: number; reps: string }
+/** "Warm-up 2 sets (10, 5 reps), working 3 × 6-10" */
+export function planText(p: Planned): string {
+  const w = warmupReps(p.warmup)
+  return [
+    w.length && `warm-up ${w.length} ${w.length === 1 ? 'set' : 'sets'} (${w.join(', ')} reps)`,
+    p.sets && `working ${p.sets} × ${p.reps}`,
+  ].filter(Boolean).join(', ')
+}
+
 /** Reads a decimal, accepting a comma. Returns null when it is not a plain number. */
 export function parseNum(s: string): number | null {
   const t = s.trim().replace(',', '.')

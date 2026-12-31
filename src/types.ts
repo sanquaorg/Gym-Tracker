@@ -1,5 +1,12 @@
 export const DAYS = ['Upper A', 'Lower A', 'Upper B', 'Lower B'] as const
-export type Exercise = { id: string; name: string; days: string[]; target: string; archived: boolean; sort: number }
+/** What the app calls each day. The database keeps the original names. */
+export const DAY_LABEL: Record<string, string> = { 'Upper A': 'Upper 1', 'Lower A': 'Lower 1', 'Upper B': 'Upper 2', 'Lower B': 'Lower 2' }
+/** `warmup` lists the reps of each warm-up set, like "10, 5". */
+export type DayPlan = { order?: number; warmup: string; sets: number; reps: string; note: string }
+export type Exercise = {
+  id: string; name: string; days: string[]; target: string; archived: boolean; sort: number
+  plan?: Record<string, DayPlan>
+}
 export type SetType = 'warmup' | 'working'
 export type GymSet = {
   id: string; log_date: string; exercise_id: string; set_type: SetType

@@ -34,6 +34,11 @@ test('goal progress is clamped', () => {
   assert.equal(L.goalPct(100, 120, 90), 0)
   assert.equal(L.goalPct(100, 120, 130), 100)
 })
+test('plan text', () => {
+  assert.equal(L.planText({ warmup: '10, 5', sets: 3, reps: '6-10' }), 'warm-up 2 sets (10, 5 reps), working 3 × 6-10')
+  assert.equal(L.planText({ warmup: '8', sets: 0, reps: '' }), 'warm-up 1 set (8 reps)')
+  assert.equal(L.planText({ warmup: ' ', sets: 2, reps: 'max' }), 'working 2 × max')
+})
 test('ticks cover the data', () => {
   for (const [a, b, z] of [[74.2, 75.1, false], [0, 12500, true], [70, 70, false], [0, 0, true]] as const) {
     const t = L.ticks(a, b, z)

@@ -13,6 +13,7 @@ export async function must<T>(q: PromiseLike<Result<T>>): Promise<NonNullable<T>
   if (error) {
     if (/fetch|network/i.test(error.message)) throw new Error('No connection. Nothing was saved; try again when you are online.')
     if (error.code === '23505') throw new Error('That already exists.')
+    if (error.code === 'PGRST204') throw new Error('The database needs an update. Run supabase/functions.sql in the Supabase SQL Editor.')
     throw new Error(error.message)
   }
   return data as NonNullable<T>

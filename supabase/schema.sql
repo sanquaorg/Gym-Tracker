@@ -1,4 +1,5 @@
--- Gym Tracker database. Paste into Supabase > SQL Editor and run once.
+-- Gym Tracker database. Paste into Supabase > SQL Editor and run once,
+-- then run functions.sql.
 -- Every table has row-level security: a user can only touch rows they own.
 
 create table public.user_settings (
@@ -103,58 +104,3 @@ begin
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
-
--- Gives a new user the starter exercises and rules, once. Runs with the
--- caller's own permissions, so row-level security still applies.
-create function public.ensure_starter_data() returns void
-language plpgsql security invoker set search_path = '' as $$
-begin
-  insert into public.user_settings default values on conflict do nothing;
-  if not found then return; end if;
-
-  insert into public.exercises (sort, name, days, target) values
-    (10, 'Incline DB press', '{Upper A}', '3 x 6-10'),
-    (20, 'Pull-up negatives', '{Upper A}', '3 x 3-4, lower for 5 seconds'),
-    (30, 'Seated cable row', '{Upper A}', '3 x 8-10'),
-    (40, 'Cable lateral raise', '{Upper A,Upper B}', '3 x 10-15'),
-    (50, 'Pec deck fly', '{Upper A}', '2 x 10-15'),
-    (60, 'Reverse pec deck', '{Upper A,Upper B}', '2 x 12-15'),
-    (70, 'Preacher curl', '{Upper A}', '3 x 8-12'),
-    (80, 'Single arm pushdown', '{Upper A}', '3 x 10-12'),
-    (90, 'Deadlift', '{Lower A,Lower B}', '3 x 4-5, one lower day a week'),
-    (100, 'Bulgarian split squat', '{Lower A}', '3 x 8-10 each leg'),
-    (110, 'Leg extension', '{Lower A}', '2 x 10-15'),
-    (120, 'Hamstring curl', '{Lower A,Lower B}', 'Lower A 3 x 8-12, Lower B 2 x 8-12'),
-    (130, 'Calf raise', '{Lower A,Lower B}', '3 x 10-15'),
-    (140, 'Cable crunch', '{Lower A}', '3 x 10-15'),
-    (150, 'Adductors', '{Lower A}', '2 x 10-15'),
-    (160, 'Push-ups', '{Lower A,Upper B}', 'Lower A 3 x 12, Upper B 1 max set'),
-    (170, 'Band-assisted pull-ups', '{Upper B}', '3 x 6-10'),
-    (180, 'Barbell bench press', '{Upper B}', '3 x 4-6'),
-    (190, 'Shoulder press', '{Upper B}', '2 x 6-10'),
-    (200, 'Chest supported DB row', '{Upper B}', '3 x 8-12'),
-    (210, 'Low to high cable fly', '{Upper B}', '2 x 10-15'),
-    (220, 'Hammer curl', '{Upper B}', '2 x 8-12'),
-    (230, 'Single arm overhead extension', '{Upper B}', '2 x 10-12'),
-    (240, 'Barbell squat', '{Lower B}', '3 x 4-6'),
-    (250, 'Romanian deadlift', '{Lower B}', '3 x 6-8'),
-    (260, 'Leg press', '{Lower B}', '2 x 8-10'),
-    (270, 'Knee raise', '{Lower B}', '3 x 8-15'),
-    (280, 'Oblique crunch', '{Lower B}', '2 x 10-15'),
-    (290, 'Abductors', '{Lower B}', '2 x 10-15'),
-    (300, 'Pull-ups', '{}', 'Unassisted');
-
-  insert into public.rules (kind, body) values
-    ('rule', 'Finish working sets with 1 to 2 clean reps left.'),
-    ('rule', 'Rest 2 to 4 minutes on main lifts, 60 to 90 seconds on others.'),
-    ('rule', 'Add weight when all sets reach the top of the rep range.'),
-    ('rule', 'Deload every 7th or 8th week.'),
-    ('rule', 'Grow the long run by 1 to 2 km a week, with a shorter week every 4th.'),
-    ('rule', 'Squat and bench warm-up: empty bar, then about 50% and 70-75% of working weight. Add 85% for squat.'),
-    ('rule', 'Deadlift warm-up: 50%, 70%, 85% of working weight.'),
-    ('rule', 'Other lifts: one or two lighter warm-up sets.'),
-    ('rule', 'Sleep 7 to 9 hours. No crash diets.'),
-    ('caution', 'If a lift causes pain, stop it and see a physio or doctor.');
-end $$;
-revoke execute on function public.ensure_starter_data() from public, anon;
-grant execute on function public.ensure_starter_data() to authenticated;

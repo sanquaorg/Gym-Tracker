@@ -65,7 +65,7 @@ export function Backup({ onRestored }: { onRestored: () => Promise<void> }) {
     setBusy(true); setError('')
     const { data, error } = await db.rpc('restore_backup', { backup: picked.data })
     if (error) {
-      setError(error.code === 'PGRST202' ? 'Restore is not set up yet. Run supabase/restore.sql in the Supabase SQL Editor first.'
+      setError(error.code === 'PGRST202' ? 'Restore is not set up yet. Run supabase/functions.sql in the Supabase SQL Editor first.'
         : /fetch|network/i.test(error.message) ? 'The connection dropped. Try again when you are online; nothing will be added twice.'
         : `The backup could not be restored, so nothing was added. (${error.message})`)
     } else {

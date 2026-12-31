@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { db, msg, must } from './supabase'
-import { DAYS, type Exercise, type GymSet, type Run, type RunType, type SetType } from './types'
-import { addDays, avgFromSplits, fmtDate, fmtPace, num, parseNum, parsePace, plannedFor, today } from './lib'
+import { DAYS, DAY_LABEL, type Exercise, type GymSet, type Run, type RunType, type SetType } from './types'
+import { addDays, avgFromSplits, fmtDate, fmtPace, num, parseNum, parsePace, planText, plannedFor, today, warmupReps } from './lib'
 import { ErrorNote, Field, Segments } from './ui'
 import { Exercises } from './Exercises'
 
@@ -52,7 +52,7 @@ export function Log({ exercises, reload }: { exercises: Exercise[]; reload: () =
         <input type="date" aria-label="Date" max={today()} value={date} onChange={e => pick(e.target.value)} />
         <button aria-label="Next day" disabled={date >= today()} onClick={() => pick(addDays(date, 1))}>›</button>
       </div>
-      <p className="muted">Planned: {plannedFor(date)}</p>
+      <p className="muted">Planned: {DAY_LABEL[plannedFor(date)] ?? plannedFor(date)}</p>
       <Segments label="Activity" value={kind} onChange={setKind} options={[['gym', 'Gym'], ['run', 'Run'], ['rest', 'Rest']]} />
       <ErrorNote text={error} />
       {!current ? !error && <p className="center muted">Loading…</p>
@@ -74,7 +74,7 @@ const clearRest = (date: string) => must(db.from('rest_days').delete().eq('log_d
 
 function Gym({ date, exercises, sets, load, act }: { date: string; exercises: Exercise[]; sets: GymSet[]; load: () => Promise<void>; act: Act }) {
   const planned = plannedFor(date)
-  const [filter, setFilter] = useState<string>((DAYS as readonly string[]).includes(planned) ? planned : 'All')
+  const [day, setDay] = useState<string>(planned in DAY_LABEL ? planned : DAYS[0])
   const [exId, setExId] = useState('')
   const [type, setType] = useState<SetType>('working')
   const [setNo, setSetNo] = useState('1')
@@ -85,8 +85,19 @@ function Gym({ date, exercises, sets, load, act }: { date: string; exercises: Ex
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const shown = exercises.filter(e => e.id === exId || (!e.archived && (filter === 'All' || e.days.includes(filter))))
+  const usable = exercises.filter(e => e.id === exId || !e.archived)
+  const order = (e: Exercise) => e.plan?.[day]?.order ?? 1000 + e.sort
+  const todays = usable.filter(e => e.days.includes(day)).sort((a, b) => order(a) - order(b))
+  const others = usable.filter(e => !e.days.includes(day))
   const ex = exercises.find(e => e.id === exId)
+  const plan = ex?.days.includes(day) ? ex.plan?.[day] : undefined
+  const warmups = plan ? warmupReps(plan.warmup) : []
+  const plannedReps = type === 'warmup' ? warmups[Number(setNo) - 1] : plan?.sets && Number(setNo) <= plan.sets ? plan.reps : undefined
+  const option = (e: Exercise) => {
+    const p = e.days.includes(day) ? e.plan?.[day] : undefined
+    const text = p && planText(p)
+    return <option key={e.id} value={e.id}>{text ? `${e.name}: ${text}` : e.name}</option>
+  }
   const nextNo = (id: string, t: SetType, list = sets) =>
     String(Math.max(0, ...list.filter(s => s.exercise_id === id && s.set_type === t).map(s => s.set_number)) + 1)
 
@@ -103,6 +114,7 @@ function Gym({ date, exercises, sets, load, act }: { date: string; exercises: Ex
   }, [exId, date])
 
   function choose(id: string) { setExId(id); setSetNo(nextNo(id, type)); setWeight(''); setReps(''); setEditing(null); setError('') }
+  function chooseDay(d: string) { setDay(d); if (!ex?.days.includes(d)) choose('') }
   function chooseType(t: SetType) { setType(t); if (!editing) setSetNo(nextNo(exId, t)) }
   function edit(s: GymSet) {
     setEditing(s.id); setExId(s.exercise_id); setType(s.set_type); setSetNo(String(s.set_number))
@@ -133,21 +145,32 @@ function Gym({ date, exercises, sets, load, act }: { date: string; exercises: Ex
   return (
     <>
       <form id="set-form" className="card" onSubmit={save}>
-        <Field label="Show exercises from">
-          <select value={filter} onChange={e => setFilter(e.target.value)}>{['All', ...DAYS].map(d => <option key={d}>{d}</option>)}</select>
-        </Field>
-        <Field label="Exercise" hint={ex?.target ? `Target: ${ex.target}` : undefined}>
+        <Segments label="Training day" value={day} onChange={chooseDay} options={DAYS.map(d => [d as string, DAY_LABEL[d]] as const)} />
+        <Field label="Exercise" hint={!plan && ex?.target ? `Target: ${ex.target}` : undefined}>
           <select value={exId} onChange={e => choose(e.target.value)}>
             <option value="" disabled>Choose an exercise</option>
-            {shown.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+            <optgroup label={DAY_LABEL[day]}>{todays.map(option)}</optgroup>
+            {others.length > 0 && <optgroup label="Other exercises">{others.map(option)}</optgroup>}
           </select>
         </Field>
+        {plan && (warmups.length > 0 || plan.sets > 0) && (
+          <div className="plan">
+            <table>
+              <thead><tr><th>{DAY_LABEL[day]} plan</th><th>Sets</th><th>Reps</th></tr></thead>
+              <tbody>
+                <tr><td>Warm-up</td><td>{warmups.length || 'None'}</td><td>{warmups.join(', ') || '–'}</td></tr>
+                <tr><td>Working</td><td>{plan.sets || 'None'}</td><td>{plan.sets ? plan.reps : '–'}</td></tr>
+              </tbody>
+            </table>
+            {plan.note && <p className="muted">{plan.note}</p>}
+          </div>
+        )}
         {last.length > 0 && <p className="note">Last time, {fmtDate(last[0].log_date)}: {last.map(s => `${num(s.weight_kg, 2)} kg × ${s.reps}`).join(', ')}</p>}
         <Segments label="Set type" value={type} onChange={chooseType} options={[['warmup', 'Warm-up'], ['working', 'Working']]} />
         <div className="grid3">
           <Field label="Set"><input inputMode="numeric" value={setNo} onChange={e => setSetNo(e.target.value)} /></Field>
           <Field label="Weight (kg)"><input inputMode="decimal" placeholder="0" value={weight} onChange={e => setWeight(e.target.value)} /></Field>
-          <Field label="Reps"><input inputMode="numeric" value={reps} onChange={e => setReps(e.target.value)} /></Field>
+          <Field label="Reps"><input inputMode="numeric" placeholder={plannedReps} value={reps} onChange={e => setReps(e.target.value)} /></Field>
         </div>
         <ErrorNote text={error} />
         <div className="row"><button className="primary" disabled={busy}>{editing ? 'Save changes' : 'Log set'}</button>

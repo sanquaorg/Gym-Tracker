@@ -98,3 +98,10 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--hair); }
 th:last-child, td:last-child { text-align: right; }
 .auth { max-width: 400px; padding-top: 48px; }
+.plan { margin: 0 0 12px; }
+.plan td, .plan th { padding: 4px 0; }
+.plan th:last-child, .plan td:last-child { text-align: left; }
+.plan p { font-size: .9rem; }
+.segments button { padding-inline: 4px; }
+.dayplan { border-top: 1px solid var(--hair); padding-top: 8px; }
+.dayplan legend { font-weight: 600; padding-right: 8px; }

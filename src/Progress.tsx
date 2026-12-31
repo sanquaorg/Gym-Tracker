@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { allRows, db, msg, must } from './supabase'
-import type { Body, Exercise, GymSet, Run } from './types'
+import { DAY_LABEL, type Body, type Exercise, type GymSet, type Run } from './types'
 import { addDays, fmtDate, num, parseNum, plannedFor, today, weekStart } from './lib'
 import { ErrorNote, Field } from './ui'
 import { Chart, type Point } from './Chart'
@@ -83,7 +83,7 @@ export function Progress({ exercises }: { exercises: Exercise[] }) {
             || (data.rest.includes(d) ? 'Rest' : '')
           return <li key={d} className={done ? 'done' : ''} aria-current={d === today() ? 'date' : undefined}>
             <span>{fmtDate(d, { weekday: 'short' })}</span><b aria-hidden="true">{done ? '✓' : '·'}</b>
-            <small>{done || plannedFor(d)}</small><span className="sr">{done ? 'logged' : 'planned, not logged'}</span></li>
+            <small>{done || (DAY_LABEL[plannedFor(d)] ?? plannedFor(d))}</small><span className="sr">{done ? 'logged' : 'planned, not logged'}</span></li>
         })}
       </ol>
       <div className="tiles">

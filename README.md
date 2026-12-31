@@ -7,7 +7,7 @@ Built with React, Vite and Supabase (login and Postgres database).
 ## 1. Create the database
 
 1. Create a project at https://supabase.com.
-2. Open **SQL Editor**, paste all of `supabase/schema.sql`, and run it once. Then do the same with `supabase/restore.sql`.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql`, and run it once. Then do the same with `supabase/functions.sql`. Run `functions.sql` again whenever it changes.
 3. In the project's API settings, copy the **Project URL** and the **publishable (anon) key**. Never use the secret or `service_role` key in this app.
 
 ## 2. Run it locally
@@ -37,7 +37,7 @@ Open the site address in Chrome on Android, then choose **⋮ > Add to Home scre
 
 ## Good to know
 
-- New accounts start with the exercises and general rules in `supabase/schema.sql`.
+- New accounts start with the exercises and general rules in `supabase/functions.sql`.
 - **Goals & rules > Import plan file** loads personal goals from a JSON file. Plan files named `my-plan.json` are git-ignored.
 - **Progress > Download my data** saves a user's whole account to a JSON file. Supabase's free plan has no automatic backups, so do this regularly. **Restore from backup** adds whatever is missing from a file and never changes existing entries.
 - The app opens offline, but loading and saving data needs a connection.
