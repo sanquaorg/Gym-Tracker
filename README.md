@@ -39,5 +39,6 @@ Open the site address in Chrome on Android, then choose **⋮ > Add to Home scre
 
 - New accounts start with the exercises and general rules in `supabase/schema.sql`.
 - **Goals & rules > Import plan file** loads personal goals from a JSON file. Plan files named `my-plan.json` are git-ignored.
+- **Progress > Download my data** saves a user's whole account to a JSON file. Supabase's free plan has no automatic backups, so do this regularly. There is no in-app restore yet.
 - The app opens offline, but loading and saving data needs a connection.
 - Weeks run Saturday to Friday. The weekday plan is `PLAN` in `src/lib.ts`.
