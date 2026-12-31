@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.vercel/
+
+# Personal training and health notes: keep out of the repo
+Gym_Chat.md
+my-plan.json
