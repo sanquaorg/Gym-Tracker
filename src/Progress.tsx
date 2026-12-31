@@ -4,7 +4,6 @@ import type { Body, Exercise, GymSet, Run } from './types'
 import { addDays, fmtDate, num, parseNum, plannedFor, today, weekStart } from './lib'
 import { ErrorNote, Field } from './ui'
 import { Chart, type Point } from './Chart'
-import { Export } from './Export'
 
 const WEEKS = 12
 type Data = { week: string; sets: GymSet[]; runs: Run[]; rest: string[]; body: Body[]; latest: Body | null }
@@ -109,7 +108,6 @@ export function Progress({ exercises }: { exercises: Exercise[] }) {
       <Chart title="Distance run" unit="km" kind="column" empty="Log a run to start this chart." points={series((_, i) => weekly[i].km)} />
       <Chart title="Weight lifted" unit="kg" kind="column" empty="Log working sets to start this chart." points={series((_, i) => weekly[i].volume)} />
       <p className="muted">Weight lifted is weight × reps, added up over working sets.</p>
-      <Export />
     </section>
   )
 }

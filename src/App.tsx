@@ -6,6 +6,7 @@ import { Auth, NewPassword } from './Auth'
 import { Log } from './Log'
 import { Progress } from './Progress'
 import { Goals } from './Goals'
+import { Backup } from './Backup'
 
 const TABS = [['log', 'Log'], ['progress', 'Progress'], ['goals', 'Goals & rules']] as const
 type Tab = (typeof TABS)[number][0]
@@ -39,6 +40,7 @@ function Main({ email }: { email: string }) {
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [exercises, setExercises] = useState<Exercise[] | null>(null)
   const [error, setError] = useState('')
+  const [restores, setRestores] = useState(0)
 
   const reload = useCallback(async () => {
     setExercises(await must(db.from('exercises').select('*').order('sort').order('name')) as Exercise[])
@@ -69,7 +71,10 @@ function Main({ email }: { email: string }) {
         {error && <div className="error" role="alert">{error} <button className="link" onClick={() => void start()}>Try again</button></div>}
         {!exercises ? !error && <p className="center muted">Loading…</p>
           : tab === 'log' ? <Log exercises={exercises} reload={reload} />
-          : tab === 'progress' ? <Progress exercises={exercises} />
+          : tab === 'progress' ? <>
+              <Progress key={restores} exercises={exercises} />
+              <Backup onRestored={async () => { await reload(); setRestores(n => n + 1) }} />
+            </>
           : <Goals exercises={exercises} />}
       </main>
       <nav className="tabs" aria-label="Main">

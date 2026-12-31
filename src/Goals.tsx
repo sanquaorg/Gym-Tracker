@@ -67,6 +67,7 @@ export function Goals({ exercises }: { exercises: Exercise[] }) {
     const ok = await run(async () => {
       let plan
       try { plan = JSON.parse(await file.text()) } catch { throw new Error('That file is not a valid plan file.') }
+      if (plan?.app === 'Gym Tracker') throw new Error('That is a backup file. Restore it from the bottom of the Progress tab.')
       if (!Array.isArray(plan?.goals) || !Array.isArray(plan?.rules)) throw new Error('That file is not a valid plan file.')
       // Skip anything already here, so importing twice adds nothing.
       const newGoals = plan.goals.filter((g: { name: string }) => !goals!.some(x => x.name === g.name)).map((g: Record<string, string | number>) => {
